@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VizX · Workforce Movement: From "Say Hello" to "Say Goodbye"</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --paper: #FBF7F2;
+    --paper2: #F5EDE3;
+    --card: #ffffff;
+    --ink: #241F1A;
+    --ink2: #5C554C;
+    --ink3: #948A7E;
+    --tc: #C84B1E;
+    --tc-deep: #8B3015;
+    --tc-tint: #FAEDE8;
+    --tc-mid: #F0C3AE;
+    --gold: #A9761F;
+    --gold-tint: #F6EEDB;
+    --gold-mid: #E2C68A;
+    --green-light: #E1F5EE; --green-mid: #9FE1CB; --green-dark: #085041;
+    --red-light: #FEECE8; --red-dark: #712B13;
+    --line: rgba(36,31,26,.12);
+    --line2: rgba(36,31,26,.22);
+    --radius-md: 10px;
+    --radius-lg: 18px;
+    --serif: Georgia, 'Times New Roman', serif;
+    --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .page-wrap { max-width: 840px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
+
+  ::selection { background: var(--tc-mid); }
+
+  /* ──────────────────── Hero ──────────────────── */
+  .hero {
+    position: relative;
+    padding: 2rem 1.75rem 1.75rem;
+    background: linear-gradient(155deg, var(--paper2) 0%, var(--paper) 55%);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle, rgba(200,75,30,.14) 1.4px, transparent 1.4px);
+    background-size: 16px 16px;
+    -webkit-mask-image: linear-gradient(120deg, black, transparent 65%);
+    mask-image: linear-gradient(120deg, black, transparent 65%);
+    pointer-events: none;
+  }
+  .eyebrow {
+    position: relative;
+    font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--tc-deep); font-weight: 600; margin-bottom: .6rem;
+  }
+  .hero h1 {
+    position: relative;
+    font-family: var(--serif); font-style: italic; font-weight: 500;
+    font-size: clamp(28px, 5vw, 38px);
+    color: var(--ink); margin-bottom: .5rem; letter-spacing: -.01em;
+  }
+  .hero-sub { position: relative; font-size: 13.5px; color: var(--ink2); max-width: 46ch; margin-bottom: 1.5rem; }
+
+  .hero-stats { position: relative; display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+  .compass { position: relative; width: 92px; height: 92px; flex-shrink: 0; }
+  .compass-ring { width: 92px; height: 92px; transform: rotate(-90deg); }
+  .ring-track { fill: none; stroke: var(--line); stroke-width: 8; }
+  .ring-fill { fill: none; stroke: var(--tc); stroke-width: 8; stroke-linecap: round;
+    stroke-dasharray: 327; stroke-dashoffset: 327; transition: stroke-dashoffset .6s ease; }
+  .compass-center {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: var(--serif);
+  }
+  .compass-center span:first-child { font-size: 22px; color: var(--tc-deep); font-weight: 600; }
+  .compass-of { font-size: 13px; color: var(--ink3); }
+  .compass-center small { font-family: var(--sans); font-size: 9px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink3); margin-top: 1px; }
+
+  .hero-score { display: flex; flex-direction: column; gap: .6rem; }
+  .score-chip {
+    font-size: 12px; font-weight: 600; color: var(--tc-deep); background: var(--tc-tint);
+    display: inline-flex; width: fit-content; padding: .3rem .75rem; border-radius: 99px;
+    font-family: var(--sans);
+  }
+  .progress-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    padding: .22rem .6rem; border-radius: 99px; font-size: 10.5px;
+    background: var(--card); color: var(--ink3); border: 1px solid var(--line);
+    transition: all .25s;
+  }
+  .chip.done { background: var(--green-light); color: var(--green-dark); border-color: var(--green-mid); }
+
+  /* ──────────────────── Trail nav ──────────────────── */
+  .trail-nav {
+    position: relative;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin: 1.75rem 0 0;
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper);
+    padding: 1rem 0 .75rem;
+  }
+  .trail-nav::after {
+    content: ""; position: absolute; left: 30px; right: 30px; top: 27px; height: 2px;
+    background: repeating-linear-gradient(to right, var(--line2) 0 6px, transparent 6px 12px);
+    z-index: -1;
+  }
+  .wp {
+    background: none; border: none; cursor: pointer; font-family: var(--sans);
+    display: flex; flex-direction: column; align-items: center; gap: .4rem;
+    flex: 1; padding: 0 4px; color: var(--ink3);
+  }
+  .wp-ic {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--card); border: 1.5px solid var(--line2);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ink3); transition: all .25s; position: relative;
+  }
+  .wp-ic svg { width: 18px; height: 18px; }
+  .wp.active .wp-ic { background: var(--tc); border-color: var(--tc); color: #fff; box-shadow: 0 0 0 4px var(--tc-tint); }
+  .wp.done .wp-ic { background: var(--gold-tint); border-color: var(--gold); color: var(--gold); }
+  .wp.done.active .wp-ic { background: var(--tc); border-color: var(--tc); color: #fff; }
+  .wp-label { font-size: 10.5px; text-align: center; line-height: 1.3; max-width: 90px; font-weight: 500; }
+  .wp.active .wp-label { color: var(--tc-deep); font-weight: 700; }
+
+  /* ──────────────────── Panels ──────────────────── */
+  .pnl { display: none; padding: 1.75rem 0 .5rem; animation: fi .25s ease; }
+  .pnl.vis { display: block; }
+  @keyframes fi { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
+
+  .wp-header { display: flex; align-items: center; gap: .85rem; margin-bottom: .3rem; }
+  .wp-header-ic {
+    width: 44px; height: 44px; border-radius: 12px; background: var(--tc-tint); color: var(--tc-deep);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .wp-header-ic svg { width: 22px; height: 22px; }
+  .gold-theme .wp-header-ic { background: var(--gold-tint); color: var(--gold); }
+
+  .section-label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--tc); font-weight: 700; }
+  .gold-theme .section-label { color: var(--gold); }
+  .pnl-title { font-size: 21px; font-weight: 500; font-family: var(--serif); }
+  .pnl-intro { font-size: 13.5px; color: var(--ink2); line-height: 1.65; margin: .6rem 0 1.5rem; max-width: 60ch; }
+
+  /* ──────────────────── Flow (trail steps) ──────────────────── */
+  .flow-wrap { display: flex; flex-direction: column; gap: 0; margin-bottom: 1.5rem; }
+  .flow-step { display: flex; align-items: stretch; gap: 0; }
+  .flow-num { width: 42px; display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+  .f-circle {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--tc); display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; color: #fff; box-shadow: 0 2px 6px rgba(139,48,21,.25);
+  }
+  .gold-theme .f-circle { background: var(--gold); box-shadow: 0 2px 6px rgba(169,118,31,.25); }
+  .f-circle svg { width: 16px; height: 16px; }
+  .f-line { width: 2px; background: repeating-linear-gradient(to bottom, var(--line2) 0 5px, transparent 5px 10px); flex: 1; margin: 3px auto; }
+  .flow-card {
+    flex: 1; background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius-lg); padding: .9rem 1.1rem; margin: 0 0 10px 12px;
+    transition: box-shadow .2s, transform .2s;
+  }
+  .flow-card:hover { box-shadow: 0 4px 16px rgba(36,31,26,.07); transform: translateY(-1px); }
+  .flow-card h4 { font-size: 13.5px; font-weight: 700; margin-bottom: .25rem; }
+  .flow-card p { font-size: 12.5px; color: var(--ink2); line-height: 1.6; }
+  .flow-card ul { font-size: 12.5px; color: var(--ink2); margin: .4rem 0 .4rem 1.1rem; line-height: 1.8; }
+  .decision {
+    display: inline-block; font-size: 10.5px; font-weight: 600; padding: 3px 9px;
+    border-radius: 99px; background: var(--tc-tint); color: var(--tc-deep); margin-top: .5rem;
+  }
+  .decision-wrap { display: flex; gap: 8px; margin-top: .55rem; flex-wrap: wrap; }
+  .dec-path { flex: 1; min-width: 140px; background: var(--paper2); border-radius: var(--radius-md); padding: .5rem .7rem; font-size: 12px; color: var(--ink2); }
+  .dec-path.no { background: var(--red-light); }
+  .dec-path strong { display: block; font-size: 10.5px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+
+  /* ──────────────────── Callouts ──────────────────── */
+  .callout {
+    background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--tc);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0; padding: .85rem 1.1rem; margin-bottom: .85rem;
+    font-size: 13px; color: var(--ink2); line-height: 1.6;
+  }
+  .callout strong { color: var(--ink); font-weight: 700; }
+  .gold-theme .callout { border-left-color: var(--gold); }
+
+  .tip-box { background: var(--paper2); border-radius: var(--radius-lg); padding: .9rem 1.1rem; margin-bottom: .85rem; font-size: 13px; color: var(--ink2); line-height: 1.6; display: flex; gap: .7rem; }
+  .tip-box .wp-header-ic { width: 32px; height: 32px; border-radius: 9px; }
+  .tip-box .wp-header-ic svg { width: 16px; height: 16px; }
+  .tip-label { font-size: 10.5px; font-weight: 700; color: var(--tc-deep); text-transform: uppercase; letter-spacing: .07em; display: block; margin-bottom: .25rem; }
+  .gold-theme .tip-label { color: var(--gold); }
+
+  /* ──────────────────── Fields ──────────────────── */
+  .field-group { margin-bottom: 1.4rem; }
+  .field-group-title { display: flex; align-items: center; gap: .5rem; font-size: 11.5px; font-weight: 700; color: var(--tc-deep); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .6rem; padding-bottom: .4rem; border-bottom: 1px solid var(--line); }
+  .field-group-title .ic-sm { width: 24px; height: 24px; border-radius: 7px; background: var(--tc-tint); color: var(--tc-deep); display: flex; align-items: center; justify-content: center; }
+  .field-group-title .ic-sm svg { width: 13px; height: 13px; }
+  .fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media(max-width: 540px) { .fields-grid { grid-template-columns: 1fr; } .hero-stats{gap:1rem;} }
+  .field-item { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md); padding: .6rem .8rem; font-size: 12.5px; color: var(--ink); }
+  .field-item .req { color: var(--tc); margin-left: 2px; }
+  .field-item .hint { display: block; font-size: 11px; color: var(--ink3); margin-top: 3px; }
+
+  /* ──────────────────── Checklist / phase tabs ──────────────────── */
+  .dept-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .dt {
+    display: flex; align-items: center; gap: 6px;
+    padding: .4rem .85rem .4rem .55rem; border-radius: 99px; font-size: 12px; font-weight: 600;
+    cursor: pointer; border: 1.5px solid var(--line2); color: var(--ink2); background: var(--card);
+    transition: all .18s;
+  }
+  .dt .ic-sm { width: 20px; height: 20px; border-radius: 50%; background: var(--paper2); display: flex; align-items: center; justify-content: center; color: var(--ink3); }
+  .dt .ic-sm svg { width: 11px; height: 11px; }
+  .dt.on { background: var(--tc); color: #fff; border-color: var(--tc); }
+  .dt.on .ic-sm { background: rgba(255,255,255,.22); color: #fff; }
+  .phase-content { display: none; }
+  .phase-content.vis { display: block; animation: fi .2s ease; }
+
+  .phase-progress { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; font-size: 11.5px; color: var(--ink2); }
+  .phase-progress .bar { flex: 1; height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .phase-progress .bar > div { height: 100%; background: var(--tc); width: 0%; transition: width .3s ease; }
+  .phase-progress .count { font-weight: 700; color: var(--tc-deep); min-width: 40px; text-align: right; }
+
+  .dept-section { margin-bottom: 1.1rem; }
+  .dept-header { font-size: 12px; font-weight: 700; color: var(--ink); background: var(--paper2); padding: .5rem .85rem; border-radius: var(--radius-md) var(--radius-md) 0 0; border: 1px solid var(--line); }
+  .checklist-rows { border: 1px solid var(--line); border-top: none; border-radius: 0 0 var(--radius-md) var(--radius-md); overflow: hidden; background: var(--card); }
+  .cr { display: flex; align-items: center; gap: 11px; padding: .55rem .85rem; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--ink2); cursor: pointer; transition: background .12s; }
+  .cr:last-child { border-bottom: none; }
+  .cr:hover { background: var(--paper2); }
+  .cr input[type=checkbox] { display: none; }
+  .cr .box { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--line2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all .15s; }
+  .cr input:checked ~ .box { background: var(--tc); border-color: var(--tc); }
+  .cr input:checked ~ .box::after { content: ""; width: 9px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translate(1px,-1px); }
+  .cr.checked-row { color: var(--ink3); text-decoration: line-through; }
+
+  /* ──────────────────── Quiz ──────────────────── */
+  .quiz-block { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px dashed var(--line2); }
+  .quiz-section-title { display: flex; align-items: center; gap: .5rem; font-size: 13.5px; font-weight: 700; margin-bottom: 1rem; font-family: var(--serif); }
+  .quiz-section-title .tag { font-family: var(--sans); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; background: var(--tc); color: #fff; padding: 2px 8px; border-radius: 99px; }
+  .gold-theme .quiz-section-title .tag { background: var(--gold); }
+  .quiz-q { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 1.1rem; margin-bottom: .85rem; }
+  .qtext { font-size: 13.5px; font-weight: 600; margin-bottom: .8rem; line-height: 1.5; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 7px; }
+  .qopt {
+    display: flex; align-items: flex-start; gap: 9px; padding: .55rem .8rem; border-radius: var(--radius-md);
+    border: 1px solid var(--line); cursor: pointer; font-size: 12.5px; color: var(--ink2);
+    background: var(--card); transition: all .15s; text-align: left; font-family: var(--sans); line-height: 1.5; width: 100%;
+  }
+  .qopt:hover { border-color: var(--line2); background: var(--paper2); }
+  .qopt.correct { background: var(--green-light); border-color: var(--green-mid); color: var(--green-dark); }
+  .qopt.wrong { background: var(--red-light); border-color: var(--tc-mid); color: var(--red-dark); }
+  .qopt.disabled { pointer-events: none; }
+  .ol { width: 19px; height: 19px; border-radius: 50%; border: 1.5px solid currentColor; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; font-size: 10px; font-weight: 700; }
+  .feedback { margin-top: .65rem; font-size: 12px; font-weight: 500; padding: .45rem .7rem; border-radius: var(--radius-md); display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--green-light); color: var(--green-dark); }
+  .feedback.no { background: var(--red-light); color: var(--red-dark); }
+
+  .score-bar { background: var(--paper2); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 1.5rem; text-align: center; margin-top: 1rem; }
+  .score-num { font-size: 34px; font-weight: 600; color: var(--tc-deep); font-family: var(--serif); }
+  .score-label { font-size: 12px; color: var(--ink2); margin-top: 4px; }
+
+  /* ──────────────────── Nav footer ──────────────────── */
+  .nf { display: flex; gap: 8px; margin-top: 1.75rem; justify-content: space-between; flex-wrap: wrap; }
+  .nf button {
+    padding: .5rem 1.2rem; border-radius: 99px; border: 1.5px solid var(--line2); background: var(--card);
+    font-size: 12.5px; font-weight: 600; font-family: var(--sans); cursor: pointer; color: var(--ink);
+    transition: all .15s; display: inline-flex; align-items: center;
+  }
+  .nf button:hover { background: var(--tc); color: #fff; border-color: var(--tc); }
+  .nf button.primary { background: var(--tc); color: #fff; border-color: var(--tc); }
+  .nf button.primary:hover { background: var(--tc-deep); border-color: var(--tc-deep); }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+<header class="hero">
+  <p class="eyebrow">VizX Corp · Workforce &amp; Hiring</p>
+  <h1>Workforce Movement: From "Say Hello" to "Say Goodbye"</h1>
+  <p class="hero-sub">Four waypoints trace how a person moves through VizX — from the first job posting to the day they hand in their badge. Walk each one, then prove you've got it with the quick checks along the way.</p>
+  <div class="hero-stats">
+    <div class="compass">
+      <svg class="compass-ring" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="52" class="ring-track"></circle>
+        <circle cx="60" cy="60" r="52" class="ring-fill" id="ringFill"></circle>
+      </svg>
+      <div class="compass-center">
+        <span id="compassNum">0</span><span class="compass-of">/4</span>
+        <small>waypoints</small>
+      </div>
+    </div>
+    <div class="hero-score">
+      <div class="score-chip" id="liveScore">Quiz score — not started</div>
+      <div class="progress-chips">
+        <span class="chip" id="chip0">1 · Hiring flow</span>
+        <span class="chip" id="chip1">2 · Movement form</span>
+        <span class="chip" id="chip2">3 · Lifecycle checklist</span>
+        <span class="chip" id="chip3">4 · Exit interview</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="trail-nav">
+  <button class="wp active" data-wp="0" onclick="sw(0)"><span class="wp-ic" data-icon="search"></span><span class="wp-label">Hiring workflow</span></button>
+  <button class="wp" data-wp="1" onclick="sw(1)"><span class="wp-ic" data-icon="form"></span><span class="wp-label">Movement form</span></button>
+  <button class="wp" data-wp="2" onclick="sw(2)"><span class="wp-ic" data-icon="clipboard"></span><span class="wp-label">Lifecycle checklist</span></button>
+  <button class="wp" data-wp="3" onclick="sw(3)"><span class="wp-ic" data-icon="logout"></span><span class="wp-label">Exit interview</span></button>
+</nav>
+
+<!-- ──────────────────── MODULE 1 ──────────────────── -->
+<div class="pnl vis" id="p0">
+  <div class="wp-header"><div class="wp-header-ic" data-icon="route"></div><div><p class="section-label">Waypoint 1 of 4</p><p class="pnl-title">The hiring process — step by step</p></div></div>
+  <p class="pnl-intro">Every hire at VizX follows this 6-step trail. Each step has a decision point — if the candidate doesn't pass, they're marked "not selected" and the trail ends there for them.</p>
+
+  <div class="flow-wrap">
+    <div class="flow-step">
+      <div class="flow-num"><div class="f-circle" data-icon="search"></div><div class="f-line"></div></div>
+      <div class="flow-card">
+        <h4>1 · Job posting &amp; sourcing</h4>
+        <p>Post role to industry-specific job boards, promote internally, and source candidates. Role must be identified and approved before posting.</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num"><div class="f-circle" data-icon="clipboard"></div><div class="f-line"></div></div>
+      <div class="flow-card">
+        <h4>2 · Application review</h4>
+        <p>Resume screening only — VizX does not require a cover letter. Each applicant is scored against minimum qualifications.</p>
+        <span class="decision">Decision · meets minimum requirements?</span>
+        <div class="decision-wrap">
+          <div class="dec-path"><strong>Yes →</strong>Flagged "potential" — proceed to initial interview</div>
+          <div class="dec-path no"><strong>No →</strong>Marked "not selected"</div>
+        </div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num"><div class="f-circle" data-icon="video"></div><div class="f-line"></div></div>
+      <div class="flow-card">
+        <h4>3 · Video interview</h4>
+        <p>This is a formal interview, not a casual intro call — a recruiter-led session, 20–30 minutes, that assesses fit, communication, and qualifications before committing panel time. Conducted by video by default; a phone interview is used only if specifically requested by the candidate.</p>
+        <span class="decision">Decision · strong interview fit?</span>
+        <div class="decision-wrap">
+          <div class="dec-path"><strong>Yes →</strong>Proceed to panel interview</div>
+          <div class="dec-path no"><strong>No →</strong>Marked "not selected"</div>
+        </div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num"><div class="f-circle" data-icon="users"></div><div class="f-line"></div></div>
+      <div class="flow-card">
+        <h4>4 · Panel interview</h4>
+        <p>Panel, behavioral, and role-specific rounds. Interview panel must be notified in advance.</p>
+        <span class="decision">Decision · panel approves?</span>
+        <div class="decision-wrap">
+          <div class="dec-path"><strong>Yes →</strong>Scheduled to meet the CEO for salary negotiation &amp; offer</div>
+          <div class="dec-path no"><strong>No →</strong>Marked "not selected"</div>
+        </div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num"><div class="f-circle" data-icon="filecheck"></div><div class="f-line"></div></div>
+      <div class="flow-card">
+        <h4>5 · Conditional offer</h4>
+        <p>The CEO engages in salary negotiations, then approves who will receive the offer. A background check is initiated at this point, and the offer letter states that it is "conditional" pending clearance.</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num"><div class="f-circle" data-icon="send"></div></div>
+      <div class="flow-card">
+        <h4>6 · Internal setup &amp; movement form</h4>
+        <p>Once an offer is made, HR Lead notifies the supervisor. The supervisor then submits the Workforce Movement Request Form, which launches internal setup — including background check completion and setting up the new hire's email address — before Day 1.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout"><strong>Key rule:</strong> The Workforce Movement Request Form is submitted by the supervisor after HR Lead notifies that an offer was made. The Workforce Movement form launches internal set up and triggers the checklist that coordinates HR, IT, and Operations tasks before Day 1.</div>
+
+  <div class="quiz-block">
+    <p class="quiz-section-title">Trail check<span class="tag">2 questions</span></p>
+    <div class="quiz-q">
+      <div class="qtext">At which point is the Workforce Movement Request Form submitted?</div>
+      <div class="quiz-opts">
+        <button class="qopt" onclick="ans(this,'wrong','q1f')"><span class="ol">A</span>During the panel interview</button>
+        <button class="qopt" onclick="ans(this,'wrong','q1f')"><span class="ol">B</span>As soon as the candidate accepts the video interview invite</button>
+        <button class="qopt" onclick="ans(this,'correct','q1f')"><span class="ol">C</span>After HR Lead notifies the supervisor that an offer was made</button>
+        <button class="qopt" onclick="ans(this,'wrong','q1f')"><span class="ol">D</span>On the employee's first day</button>
+      </div>
+      <div class="feedback" id="q1f"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="qtext">A candidate passes the initial video interview but the panel decides not to move forward. What happens next?</div>
+      <div class="quiz-opts">
+        <button class="qopt" onclick="ans(this,'wrong','q2f')"><span class="ol">A</span>They are scheduled to meet the CEO anyway</button>
+        <button class="qopt" onclick="ans(this,'correct','q2f')"><span class="ol">B</span>They are marked "not selected" — the process stops</button>
+        <button class="qopt" onclick="ans(this,'wrong','q2f')"><span class="ol">C</span>The recruiter schedules a second video interview</button>
+        <button class="qopt" onclick="ans(this,'wrong','q2f')"><span class="ol">D</span>HR extends a conditional offer pending re-review</button>
+      </div>
+      <div class="feedback" id="q2f"></div>
+    </div>
+  </div>
+
+  <div class="nf"><span></span><button class="primary" onclick="sw(1)">Next waypoint: Movement form →</button></div>
+</div>
+
+<!-- ──────────────────── MODULE 2 ──────────────────── -->
+<div class="pnl" id="p1">
+  <div class="wp-header"><div class="wp-header-ic" data-icon="form"></div><div><p class="section-label">Waypoint 2 of 4</p><p class="pnl-title">Workforce Movement Request Form</p></div></div>
+  <p class="pnl-intro">This Google Form is submitted for every workforce movement — pre-hire, onboarding, internal transfer, and offboarding. Once submitted, an accompanying checklist is automatically sent to track completion.</p>
+
+  <div class="callout"><strong>Where to find it:</strong> The Workforce Movement Request Form is available in VizX.io.</div>
+  <div class="callout"><strong>When to submit:</strong> Any time a person is joining, leaving, changing roles, or being transferred. The form must be completed before HR, IT, or Operations can take action.</div>
+
+  <div class="field-group">
+    <div class="field-group-title"><span class="ic-sm" data-icon="clipboard"></span>Section A · Request basics</div>
+    <div class="fields-grid">
+      <div class="field-item">Date of request submission<span class="req">*</span><span class="hint">Format: January 7, 2019</span></div>
+      <div class="field-item">Type of movement<span class="req">*</span><span class="hint">Pre-hire, onboarding, internal transfer, or offboarding</span></div>
+    </div>
+  </div>
+
+  <div class="field-group">
+    <div class="field-group-title"><span class="ic-sm" data-icon="users"></span>Section B · Employee / candidate info</div>
+    <div class="fields-grid">
+      <div class="field-item">Full name<span class="req">*</span></div>
+      <div class="field-item">Email address<span class="req">*</span></div>
+      <div class="field-item">Current department/team<span class="req">*</span><span class="hint">Required for internal transfer or offboarding</span></div>
+      <div class="field-item">New/updated position title<span class="req">*</span></div>
+    </div>
+  </div>
+
+  <div class="field-group">
+    <div class="field-group-title"><span class="ic-sm" data-icon="mail"></span>Section C · Supervisor / manager info</div>
+    <div class="fields-grid">
+      <div class="field-item">Supervisor full name<span class="req">*</span><span class="hint">Responsible for the new role/movement</span></div>
+      <div class="field-item">Supervisor email address<span class="req">*</span></div>
+    </div>
+  </div>
+
+  <div class="field-group">
+    <div class="field-group-title"><span class="ic-sm" data-icon="route"></span>Section D · Position details</div>
+    <div class="fields-grid">
+      <div class="field-item">Start / effective / last date<span class="req">*</span><span class="hint">Applies to the relevant movement type</span></div>
+      <div class="field-item">Work type<span class="req">*</span><span class="hint">FT, PT, Contractor, Consultant, Intern, Temp, Other</span></div>
+      <div class="field-item">Primary work location<span class="req">*</span><span class="hint">Homecare, Admin, Ops, Field, Remote, Other</span></div>
+      <div class="field-item">Reason for movement<span class="req">*</span><span class="hint">For PIP/termination: include dates + 3 course-correction efforts</span></div>
+    </div>
+  </div>
+
+  <div class="field-group">
+    <div class="field-group-title"><span class="ic-sm" data-icon="filecheck"></span>Section E · Authorization &amp; next steps</div>
+    <div class="fields-grid">
+      <div class="field-item">Digital signature (full name)<span class="req">*</span></div>
+      <div class="field-item">Date of signature<span class="req">*</span></div>
+    </div>
+  </div>
+
+  <div class="tip-box"><div class="wp-header-ic" data-icon="award"></div><div><span class="tip-label">Why every field matters</span>The information on this form is used to generate offer letters, create email accounts, update org charts, and set up system access. Incomplete forms delay all downstream tasks for HR, IT, and Operations.</div></div>
+
+  <div class="quiz-block">
+    <p class="quiz-section-title">Trail check<span class="tag">2 questions</span></p>
+    <div class="quiz-q">
+      <div class="qtext">You are offboarding an employee. Which field requires specific dates and a brief summary of the last three course-correction efforts?</div>
+      <div class="quiz-opts">
+        <button class="qopt" onclick="ans(this,'wrong','q3f')"><span class="ol">A</span>Date of request submission</button>
+        <button class="qopt" onclick="ans(this,'wrong','q3f')"><span class="ol">B</span>Work type</button>
+        <button class="qopt" onclick="ans(this,'correct','q3f')"><span class="ol">C</span>Reason for movement</button>
+        <button class="qopt" onclick="ans(this,'wrong','q3f')"><span class="ol">D</span>Primary work location</button>
+      </div>
+      <div class="feedback" id="q3f"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="qtext">What happens automatically once the Workforce Movement Request Form is submitted?</div>
+      <div class="quiz-opts">
+        <button class="qopt" onclick="ans(this,'wrong','q4f')"><span class="ol">A</span>An offer letter is generated and sent to the candidate</button>
+        <button class="qopt" onclick="ans(this,'correct','q4f')"><span class="ol">B</span>An accompanying checklist is sent to track all required steps</button>
+        <button class="qopt" onclick="ans(this,'wrong','q4f')"><span class="ol">C</span>IT is notified to create an email account immediately</button>
+        <button class="qopt" onclick="ans(this,'wrong','q4f')"><span class="ol">D</span>The supervisor receives a confirmation call from HR</button>
+      </div>
+      <div class="feedback" id="q4f"></div>
+    </div>
+  </div>
+
+  <div class="nf"><button onclick="sw(0)">← Hiring workflow</button><button class="primary" onclick="sw(2)">Next waypoint: Lifecycle checklist →</button></div>
+</div>
+
+<!-- ──────────────────── MODULE 3 ──────────────────── -->
+<div class="pnl" id="p2">
+  <div class="wp-header"><div class="wp-header-ic" data-icon="clipboard"></div><div><p class="section-label">Waypoint 3 of 4</p><p class="pnl-title">Employee Lifecycle Procedure Checklist</p></div></div>
+  <p class="pnl-intro">These lists give a sample of tasks for each phase — click through to see who owns them, whether that's IT, HR, Admin, or Ops. Check items off as you learn them.</p>
+
+  <div class="dept-tabs">
+    <button class="dt on" onclick="showPhase('pre',this)"><span class="ic-sm" data-icon="search"></span>Pre-hire</button>
+    <button class="dt" onclick="showPhase('onboard',this)"><span class="ic-sm" data-icon="laptop"></span>Onboarding</button>
+    <button class="dt" onclick="showPhase('transfer',this)"><span class="ic-sm" data-icon="shuffle"></span>Internal transfer</button>
+    <button class="dt" onclick="showPhase('off',this)"><span class="ic-sm" data-icon="logout"></span>Offboarding</button>
+  </div>
+
+  <div class="phase-progress"><span>Phase progress</span><div class="bar"><div id="barpre"></div></div><span class="count" id="cntpre">0/6</span></div>
+
+  <div class="phase-content vis" id="phase-pre">
+    <div class="dept-section">
+      <div class="dept-header">C · IT checklist — pre-hire setup (IT)</div>
+      <div class="checklist-rows">
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>IT provisioning ticket submitted</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Email address created (Active Directory)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Hardware ordered (laptop, accessories)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>User account created in core systems (HRIS, payroll, EMR as applicable)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Login credentials prepared for Day 1</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Device shipping or pickup scheduled</label>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:.5rem;"><strong>Where this fits:</strong> This checklist runs during Step 6 of the Hiring Workflow (Waypoint 1) — once the background check clears and before the employee's first day.</div>
+  </div>
+
+  <div class="phase-content" id="phase-onboard">
+    <div class="dept-section">
+      <div class="dept-header">D · Onboarding — general (HR / Admin / OPS)</div>
+      <div class="checklist-rows">
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>New employee orientation scheduled</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Workstation/desk assignment confirmed (OPS/Admin)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Office access/keycard provisioned (Admin)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Benefits enrollment reviewed with employee (HR)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Company policies and compliance training completed (HR)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Introduction to immediate team/department (OPS)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>ID badge issued</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Added to scheduling roster</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Supplies prepared and training materials distributed</label>
+      </div>
+    </div>
+    <div class="dept-section" style="margin-top:.85rem;">
+      <div class="dept-header">E · Onboarding — IT setup</div>
+      <div class="checklist-rows">
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Email account created (Email / Network / Active Directory)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Hardware procured (laptop, desktop, monitor, accessories)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Software installed based on role requirements</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>System access granted (EMR / Scheduling / Payroll / Shared Drive)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Slack access added</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>VPN / remote access configured (if applicable)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Phone/extension set up</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Device assigned (laptop / tablet / phone)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>IT security training confirmed</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase-content" id="phase-transfer">
+    <div class="dept-section">
+      <div class="dept-header">F · Internal transfer / role change (all departments)</div>
+      <div class="checklist-rows">
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Transfer approval documented and communicated (HR/Admin)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Effective date of change confirmed</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>New manager/reporting structure updated in HRIS (HR)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Physical move / new workstation setup (Admin/OPS)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Old system access revoked (IT)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>New system access/permissions granted (IT)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>New team introductions / transition plan executed (OPS)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Compensation/benefits changes reviewed (HR)</label>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:.5rem;"><strong>Workforce Movement Checklist:</strong> Note previous role(s) on the form and enter the Transfer Effective Date as the relevant date field.</div>
+  </div>
+
+  <div class="phase-content" id="phase-off">
+    <div class="dept-section">
+      <div class="dept-header">G · Offboarding — administrative / HR (prior to last day)</div>
+      <div class="checklist-rows">
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Voluntary/involuntary termination confirmed and documented</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Final paycheck / severance calculated (HR)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>COBRA / benefits continuation communicated (HR)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Exit interview scheduled and completed — HR rep (or designee) must attend (HR)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Exit documentation filed</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Employee record moved to "Inactive" in HRIS (HR/Admin)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Forwarding address / contact info confirmed for final documents</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Personnel file archived</label>
+      </div>
+    </div>
+    <div class="dept-section" style="margin-top:.85rem;">
+      <div class="dept-header">H · Offboarding — IT &amp; equipment retrieval (on last day)</div>
+      <div class="checklist-rows">
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>All user accounts disabled (email, network, applications)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Out-of-office / email forwarding established</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Email documents transferred to DMS</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>User data backed up and archived</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Hardware retrieval scheduled (laptop, phone, keycard, etc.)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Hardware inventory updated upon receipt</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Slack access removed</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Access to physical premises revoked (Admin/IT)</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Scheduling removed</label>
+        <label class="cr"><input type="checkbox" onchange="chk(this)"><span class="box"></span>Supplies returned</label>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:.5rem;"><strong>Full exit interview process:</strong> See Waypoint 4 for the complete requirements, script, and timing for the termination meeting and exit interview.</div>
+  </div>
+
+  <div class="quiz-block">
+    <p class="quiz-section-title">Trail check<span class="tag">2 questions</span></p>
+    <div class="quiz-q">
+      <div class="qtext">An employee is transferring to a new department. Which team is responsible for revoking old system access and granting new permissions?</div>
+      <div class="quiz-opts">
+        <button class="qopt" onclick="ans(this,'wrong','q5f')"><span class="ol">A</span>HR</button>
+        <button class="qopt" onclick="ans(this,'wrong','q5f')"><span class="ol">B</span>Admin</button>
+        <button class="qopt" onclick="ans(this,'correct','q5f')"><span class="ol">C</span>IT</button>
+        <button class="qopt" onclick="ans(this,'wrong','q5f')"><span class="ol">D</span>Operations</button>
+      </div>
+      <div class="feedback" id="q5f"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="qtext">COBRA notice and benefits continuation is whose responsibility during offboarding?</div>
+      <div class="quiz-opts">
+        <button class="qopt" onclick="ans(this,'wrong','q6f')"><span class="ol">A</span>IT</button>
+        <button class="qopt" onclick="ans(this,'wrong','q6f')"><span class="ol">B</span>Operations</button>
+        <button class="qopt" onclick="ans(this,'wrong','q6f')"><span class="ol">C</span>Admin</button>
+        <button class="qopt" onclick="ans(this,'correct','q6f')"><span class="ol">D</span>HR</button>
+      </div>
+      <div class="feedback" id="q6f"></div>
+    </div>
+  </div>
+
+  <div class="nf"><button onclick="sw(1)">← Movement form</button><button class="primary" onclick="sw(3)">Next waypoint: Exit interview →</button></div>
+</div>
+
+<!-- ──────────────────── MODULE 4 ──────────────────── -->
+<div class="pnl" id="p3">
+  <div class="wp-header"><div class="wp-header-ic" data-icon="logout"></div><div><p class="section-label">Waypoint 4 of 4</p><p class="pnl-title">The exit interview process</p></div></div>
+  <p class="pnl-intro">This applies to every employee or contractor separation. The requirements below are the same regardless of role or level.</p>
+
+  <div class="callout"><strong>Non-negotiable:</strong> An HR witness is required at every termination meeting — no exceptions. HR Lead (US) or a designated HR representative must be present for the entire meeting. If unavailable, an alternate witness must be pre-approved by HR Lead before the meeting proceeds.</div>
+
+  <div class="flow-wrap">
+    <div class="flow-step">
+      <div class="flow-num"><div class="f-circle" data-icon="users"></div><div class="f-line"></div></div>
+      <div class="flow-card">
+        <h4>1 · Confirm the HR witness</h4>
+        <p>Before scheduling the termination meeting, confirm that HR Lead (US) or a designated HR representative will attend for the entire meeting. No qualified witness, no meeting.</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num"><div class="f-circle" data-icon="mail"></div><div class="f-line"></div></div>
+      <div class="flow-card">
+        <h4>2 · Conduct the exit interview in the same meeting</h4>
+        <p>The exit interview happens during the termination meeting itself — it is never scheduled for later. Ask open, non-leading questions and give the person time to speak.</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num"><div class="f-circle" data-icon="filecheck"></div><div class="f-line"></div></div>
+      <div class="flow-card">
+        <h4>3 · Complete the exit interview webform</h4>
+        <p>The exit interview is available as a Google webform in VizX.io. Download it ahead of the meeting, complete it during the meeting, and submit it before the meeting ends.</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num"><div class="f-circle" data-icon="send"></div></div>
+      <div class="flow-card">
+        <h4>4 · Forward notes to HR within 72 hours</h4>
+        <p>The HR witness forwards the AI-generated notes of the meeting to HR Lead within 72 hours of the meeting.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip-box"><div class="wp-header-ic" data-icon="mail"></div><div><span class="tip-label">What works</span>Open, non-leading questions: "What would have needed to be different for this to have been the right long-term place?" or "Is there anything you'd want your team or manager to know that you've hesitated to say?" Let silence sit — it's often where the honest answer shows up.</div></div>
+
+  <div class="tip-box" style="background:var(--red-light);"><div class="wp-header-ic" data-icon="alert" style="background:#fff;color:var(--red-dark);"></div><div><span class="tip-label" style="color:var(--red-dark);">What to avoid</span>Leading questions ("Was it because of [specific person or team]?"), repeated cross-examination ("Can you be more specific?"), and reassurances that shut feedback down ("We're sorry to see you go — you're irreplaceable.").</div></div>
+
+  <div class="quiz-block">
+    <p class="quiz-section-title">Trail check<span class="tag">3 questions</span></p>
+    <div class="quiz-q">
+      <div class="qtext">The designated HR witness is unexpectedly unavailable for a scheduled termination meeting. What should happen?</div>
+      <div class="quiz-opts">
+        <button class="qopt" onclick="ans(this,'wrong','q7f')"><span class="ol">A</span>The supervisor proceeds alone and files documentation afterward</button>
+        <button class="qopt" onclick="ans(this,'correct','q7f')"><span class="ol">B</span>The meeting is postponed, or an alternate witness pre-approved by HR Lead attends</button>
+        <button class="qopt" onclick="ans(this,'wrong','q7f')"><span class="ol">C</span>The exit interview is scheduled for a later date instead</button>
+        <button class="qopt" onclick="ans(this,'wrong','q7f')"><span class="ol">D</span>Any available employee can serve as witness</button>
+      </div>
+      <div class="feedback" id="q7f"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="qtext">When must the exit interview take place?</div>
+      <div class="quiz-opts">
+        <button class="qopt" onclick="ans(this,'wrong','q8f')"><span class="ol">A</span>Within a week of the termination meeting</button>
+        <button class="qopt" onclick="ans(this,'correct','q8f')"><span class="ol">B</span>During the termination meeting itself</button>
+        <button class="qopt" onclick="ans(this,'wrong','q8f')"><span class="ol">C</span>On the employee's last day, whenever that is</button>
+        <button class="qopt" onclick="ans(this,'wrong','q8f')"><span class="ol">D</span>Only if the employee requests it</button>
+      </div>
+      <div class="feedback" id="q8f"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="qtext">How soon must the AI-generated meeting notes be forwarded to HR Lead?</div>
+      <div class="quiz-opts">
+        <button class="qopt" onclick="ans(this,'wrong','q9f')"><span class="ol">A</span>Within 24 hours</button>
+        <button class="qopt" onclick="ans(this,'correct','q9f')"><span class="ol">B</span>Within 72 hours</button>
+        <button class="qopt" onclick="ans(this,'wrong','q9f')"><span class="ol">C</span>Within a week</button>
+        <button class="qopt" onclick="ans(this,'wrong','q9f')"><span class="ol">D</span>By the end of the quarter</button>
+      </div>
+      <div class="feedback" id="q9f"></div>
+    </div>
+  </div>
+
+  <div id="finalScore" style="display:none;" class="score-bar">
+    <div class="score-num" id="scoreNum">—</div>
+    <div class="score-label">of 9 questions answered correctly</div>
+    <p style="font-size:12px;color:var(--ink2);margin-top:.5rem;" id="scoreMsg"></p>
+  </div>
+
+  <div class="nf"><button onclick="sw(2)">← Lifecycle checklist</button><span></span></div>
+</div>
+
+</div><!-- /page-wrap -->
+
+<script>
+const ICONS = {
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2a1.2 1.2 0 0 1 1.3-.3c1.1.4 2.4.6 3.6.6a1.2 1.2 0 0 1 1.2 1.2V20a1.2 1.2 0 0 1-1.2 1.2C10.6 21.2 2.8 13.4 2.8 3.7A1.2 1.2 0 0 1 4 2.5h3.3a1.2 1.2 0 0 1 1.2 1.2c0 1.2.2 2.5.6 3.6a1.2 1.2 0 0 1-.3 1.3z"/></svg>',
+  video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-4v12l-6-4z"/></svg>',
+  users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9.5" r="2.4"/><path d="M21.5 20c0-2.5-1.7-4.6-4-5.4"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+  award: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M8.5 12.5L7 21l5-2.5L17 21l-1.5-8.5"/></svg>',
+  clipboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="1.5"/><rect x="9" y="2.3" width="6" height="3.4" rx="1"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg>',
+  laptop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="10" rx="1.2"/><line x1="2" y1="19" x2="22" y2="19"/></svg>',
+  shuffle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h4l3 4 3-4h6"/><path d="M4 17h4l3-4"/><path d="M17 4l3 3-3 3"/><path d="M17 14l3 3-3 3"/></svg>',
+  logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+  crown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18l-1.5-9-4.5 4-3-6-3 6-4.5-4z"/><line x1="5" y1="21" x2="19" y2="21"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6l8.5 7 8.5-7"/></svg>',
+  send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>',
+  filecheck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>',
+  form: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>',
+  route: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8 19h7a4 4 0 0 0 4-4v-1a4 4 0 0 0-4-4H9a4 4 0 0 1-4-4v-1"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="17" r="0.6" fill="currentColor" stroke="none"/></svg>'
+};
+document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = ICONS[el.getAttribute('data-icon')] || ''; });
+
+const done = new Set();
+let correctCount = 0, totalAnswered = 0;
+const RING_CIRC = 327;
+
+function sw(i) {
+  document.querySelectorAll('.wp').forEach((b,x) => b.classList.toggle('active', x===i));
+  document.querySelectorAll('.pnl').forEach((p,x) => p.classList.toggle('vis', x===i));
+  done.add(i);
+  document.querySelectorAll('.chip').forEach((c,x) => c.classList.toggle('done', x===i));
+  document.getElementById('compassNum').textContent = done.size;
+  document.getElementById('ringFill').style.strokeDashoffset = RING_CIRC - (RING_CIRC * (done.size/4));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// Module 1 is visible by default on page load, so it counts toward progress
+// even though sw(0) is never explicitly triggered by a click.
+done.add(0);
+document.querySelectorAll('.chip').forEach((c,x) => c.classList.toggle('done', x===0));
+document.getElementById('compassNum').textContent = done.size;
+document.getElementById('ringFill').style.strokeDashoffset = RING_CIRC - (RING_CIRC * (done.size/4));
+
+function ans(btn, result, fbId) {
+  const opts = btn.closest('.quiz-opts').querySelectorAll('.qopt');
+  opts.forEach(o => o.classList.add('disabled'));
+  btn.classList.add(result === 'correct' ? 'correct' : 'wrong');
+  if (result !== 'correct') {
+    opts.forEach(o => {
+      if (o.getAttribute('onclick') && o.getAttribute('onclick').includes("'correct'")) {
+        o.classList.add('correct');
+      }
+    });
+  }
+  const fb = document.getElementById(fbId);
+  fb.className = 'feedback show ' + (result === 'correct' ? 'ok' : 'no');
+  fb.textContent = result === 'correct' ? '✓ Correct!' : '✗ Not quite — the correct answer is highlighted.';
+  totalAnswered++;
+  if (result === 'correct') correctCount++;
+  document.getElementById('liveScore').textContent = 'Quiz score — ' + correctCount + '/' + totalAnswered;
+  if (totalAnswered === 9) {
+    const el = document.getElementById('finalScore');
+    el.style.display = 'block';
+    document.getElementById('scoreNum').textContent = correctCount + '/9';
+    document.getElementById('scoreMsg').textContent =
+      correctCount >= 8 ? "Excellent — you're ready to start." :
+      correctCount >= 6 ? 'Good. Review the modules where you missed questions before proceeding.' :
+      'Please review all modules before proceeding.';
+    el.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+}
+
+function showPhase(phase, btn) {
+  document.querySelectorAll('.phase-content').forEach(el => el.classList.remove('vis'));
+  document.getElementById('phase-'+phase).classList.add('vis');
+  document.querySelectorAll('.dt').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  updatePhaseProgress();
+}
+
+function updatePhaseProgress() {
+  const active = document.querySelector('.phase-content.vis');
+  if (!active) return;
+  const boxes = active.querySelectorAll('input[type=checkbox]');
+  const checked = active.querySelectorAll('input[type=checkbox]:checked').length;
+  let bar = document.querySelector('.phase-progress .bar > div');
+  let count = document.querySelector('.phase-progress .count');
+  const pct = boxes.length ? Math.round((checked/boxes.length)*100) : 0;
+  bar.style.width = pct + '%';
+  count.textContent = checked + '/' + boxes.length;
+}
+
+function chk(cb) {
+  cb.closest('.cr').classList.toggle('checked-row', cb.checked);
+  updatePhaseProgress();
+}
+document.querySelectorAll('.phase-content').forEach(p => {
+  p.querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', updatePhaseProgress));
+});
+updatePhaseProgress();
+</script>
+</body>
+</html>
